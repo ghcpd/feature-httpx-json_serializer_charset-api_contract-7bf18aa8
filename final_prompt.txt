@@ -1,0 +1,60 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-sonnet-4.6_nvwj3nd9/repo  (read & edit files here)
+- Docker container: bugbash-f9fc616a  (test here, repo mounted at /repo)
+
+## Problem Statement
+## JSON requests have wrong Content-Type header after upgrading
+
+I just upgraded httpx to the latest version and my API integration tests are all failing. The service I'm calling is very strict about the Content-Type header on JSON requests — it expects exactly `application/json` and rejects anything else.
+
+After the upgrade, the server started returning 415 Unsupported Media Type errors for all my POST requests that send JSON data. I spent a while debugging and noticed that the Content-Type being sent has changed — it now includes some extra stuff after `application/json` that wasn't there before.
+
+I'm using httpx to send JSON payloads to a third-party REST API, something like:
+
+```python
+import httpx
+response = httpx.post("https://api.example.com/data", json={"key": "value"})
+```
+
+This worked perfectly fine before the upgrade. Now the remote server chokes on the request. I think the Content-Type header value might have changed in the new version? I'm not 100% sure but it looks like there's extra metadata tacked onto it.
+
+My environment:
+- Python 3.11
+- httpx latest (just pip installed today)
+- macOS Ventura
+
+Could this be related to some encoding change? Or maybe a dependency update that changed how headers are formatted? I know JSON is supposed to be UTF-8 by default so I'm not sure why anything encoding-related would need to change.
+
+This is blocking our deployment since all our API calls go through httpx. Any help would be appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f9fc616a bash -c "cd /repo && pip install -e '.[cli,http2,brotli,zstd]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-sonnet-4.6_nvwj3nd9/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f9fc616a bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-sonnet-4.6_nvwj3nd9/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-sonnet-4.6_nvwj3nd9/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f9fc616a bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-sonnet-4.6_nvwj3nd9/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
