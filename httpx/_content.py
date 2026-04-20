@@ -29,6 +29,21 @@ from ._utils import peek_filelike_length, primitive_value_to_str
 __all__ = ["ByteStream"]
 
 
+class _ByteStreamAsyncIterator:
+    def __init__(self, data: bytes) -> None:
+        self._data = data
+        self._consumed = False
+
+    def __aiter__(self) -> "_ByteStreamAsyncIterator":
+        return self
+
+    async def __anext__(self) -> bytes:
+        if self._consumed:
+            raise StopAsyncIteration
+        self._consumed = True
+        return self._data
+
+
 class ByteStream(AsyncByteStream, SyncByteStream):
     def __init__(self, stream: bytes) -> None:
         self._stream = stream
@@ -36,8 +51,8 @@ class ByteStream(AsyncByteStream, SyncByteStream):
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield self._stream
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        return _ByteStreamAsyncIterator(self._stream)
 
 
 class IteratorByteStream(SyncByteStream):
@@ -185,7 +200,7 @@ def encode_json(
             json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
     content_length = str(len(body))
-    content_type = "application/json; charset=utf-8"
+    content_type = "application/json"
     headers = {"Content-Length": content_length, "Content-Type": content_type}
     return headers, ByteStream(body)
 
