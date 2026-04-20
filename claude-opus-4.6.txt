@@ -1,0 +1,700 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `a0473525-58c1-40dc-8bef-13a8c0a09c05`  
+> - **Started:** 4/20/2026, 7:13:01 AM  
+> - **Duration:** 1m 10s  
+> - **Exported:** 4/20/2026, 7:14:11 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_7edde679.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `bash`
+
+**Read task instructions**
+
+$ cat /tmp/prompt_7edde679.txt
+
+<details>
+<summary>46 lines</summary>
+
+````
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo  (read & edit files here)
+- Docker container: bugbash-ac356887  (test here, repo mounted at /repo)
+
+## Problem Statement
+## JSON requests have wrong Content-Type header after upgrading
+
+I just upgraded httpx to the latest version and my API integration tests are all failing. The service I'm calling is very strict about the Content-Type header on JSON requests — it expects exactly `application/json` and rejects anything else.
+
+After the upgrade, the server started returning 415 Unsupported Media Type errors for all my POST requests that send JSON data. I spent a while debugging and noticed that the Content-Type being sent has changed — it now includes some extra stuff after `application/json` that wasn't there before.
+
+I'm using httpx to send JSON payloads to a third-party REST API, something like:
+
+```python
+import httpx
+response = httpx.post("https://api.example.com/data", json={"key": "value"})
+```
+
+This worked perfectly fine before the upgrade. Now the remote server chokes on the request. I think the Content-Type header value might have changed in the new version? I'm not 100% sure but it looks like there's extra metadata tacked onto it.
+
+My environment:
+- Python 3.11
+- httpx latest (just pip installed today)
+- macOS Ventura
+
+Could this be related to some encoding change? Or maybe a dependency update that changed how headers are formatted? I know JSON is supposed to be UTF-8 by default so I'm not sure why anything encoding-related would need to change.
+
+This is blocking our deployment since all our API calls go through httpx. Any help would be appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ac356887 bash -c "cd /repo && pip install -e '.[cli,http2,brotli,zstd]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ac356887 bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ac356887 bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
+<exited with exit code 0>
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx.**
+
+/tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx
+
+<details>
+<summary>19 lines</summary>
+
+```
+__init__.py
+__version__.py
+_api.py
+_auth.py
+_client.py
+_config.py
+_content.py
+_decoders.py
+_exceptions.py
+_main.py
+_models.py
+_multipart.py
+_status_codes.py
+_transports
+_types.py
+_urlparse.py
+_urls.py
+_utils.py
+py.typed
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx/_content.py
+
+<details>
+<summary>249 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Callable,
+11.     Iterable,
+12.     Iterator,
+13.     Mapping,
+14. )
+15. from urllib.parse import urlencode
+16. 
+17. from ._exceptions import StreamClosed, StreamConsumed
+18. from ._multipart import MultipartStream
+19. from ._types import (
+20.     AsyncByteStream,
+21.     RequestContent,
+22.     RequestData,
+23.     RequestFiles,
+24.     ResponseContent,
+25.     SyncByteStream,
+26. )
+27. from ._utils import peek_filelike_length, primitive_value_to_str
+28. 
+29. __all__ = ["ByteStream"]
+30. 
+31. 
+32. class ByteStream(AsyncByteStream, SyncByteStream):
+33.     def __init__(self, stream: bytes) -> None:
+34.         self._stream = stream
+35. 
+36.     def __iter__(self) -> Iterator[bytes]:
+37.         yield self._stream
+38. 
+39.     async def __aiter__(self) -> AsyncIterator[bytes]:
+40.         yield self._stream
+41. 
+42. 
+43. class IteratorByteStream(SyncByteStream):
+44.     CHUNK_SIZE = 65_536
+45. 
+46.     def __init__(self, stream: Iterable[bytes]) -> None:
+47.         self._stream = stream
+48.         self._is_stream_consumed = False
+49.         self._is_generator = inspect.isgenerator(stream)
+50. 
+51.     def __iter__(self) -> Iterator[bytes]:
+52.         if self._is_stream_consumed and self._is_generator:
+53.             raise StreamConsumed()
+54. 
+55.         self._is_stream_consumed = True
+56.         if hasattr(self._stream, "read"):
+57.             # File-like interfaces should use 'read' directly.
+58.             chunk = self._stream.read(self.CHUNK_SIZE)
+59.             while chunk:
+60.                 yield chunk
+61.                 chunk = self._stream.read(self.CHUNK_SIZE)
+62.         else:
+63.             # Otherwise iterate.
+64.             for part in self._stream:
+65.                 yield part
+66. 
+67. 
+68. class AsyncIteratorByteStream(AsyncByteStream):
+69.     CHUNK_SIZE = 65_536
+70. 
+71.     def __init__(self, stream: AsyncIterable[bytes]) -> None:
+72.         self._stream = stream
+73.         self._is_stream_consumed = False
+74.         self._is_generator = inspect.isasyncgen(stream)
+75. 
+76.     async def __aiter__(self) -> AsyncIterator[bytes]:
+77.         if self._is_stream_consumed and self._is_generator:
+78.             raise StreamConsumed()
+79. 
+80.         self._is_stream_consumed = True
+81.         if hasattr(self._stream, "aread"):
+82.             # File-like interfaces should use 'aread' directly.
+83.             chunk = await self._stream.aread(self.CHUNK_SIZE)
+84.             while chunk:
+85.                 yield chunk
+86.                 chunk = await self._stream.aread(self.CHUNK_SIZE)
+87.         else:
+88.             # Otherwise iterate.
+89.             async for part in self._stream:
+90.                 yield part
+91. 
+92. 
+93. class UnattachedStream(AsyncByteStream, SyncByteStream):
+94.     """
+95.     If a request or response is serialized using pickle, then it is no longer
+96.     attached to a stream for I/O purposes. Any stream operations should result
+97.     in `httpx.StreamClosed`.
+98.     """
+99. 
+100.     def __iter__(self) -> Iterator[bytes]:
+101.         raise StreamClosed()
+102. 
+103.     async def __aiter__(self) -> AsyncIterator[bytes]:
+104.         raise StreamClosed()
+105.         yield b""  # pragma: no cover
+106. 
+107. 
+108. def encode_content(
+109.     content: str | bytes | Iterable[bytes] | AsyncIterable[bytes],
+110. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+111.     if isinstance(content, (bytes, str)):
+112.         body = content.encode("utf-8") if isinstance(content, str) else content
+113.         content_length = len(body)
+114.         headers = {"Content-Length": str(content_length)} if body else {}
+115.         return headers, ByteStream(body)
+116. 
+117.     elif isinstance(content, Iterable) and not isinstance(content, dict):
+118.         # `not isinstance(content, dict)` is a bit oddly specific, but it
+119.         # catches a case that's easy for users to make in error, and would
+120.         # otherwise pass through here, like any other bytes-iterable,
+121.         # because `dict` happens to be iterable. See issue #2491.
+122.         content_length_or_none = peek_filelike_length(content)
+123. 
+124.         if content_length_or_none is None:
+125.             headers = {"Transfer-Encoding": "chunked"}
+126.         else:
+127.             headers = {"Content-Length": str(content_length_or_none)}
+128.         return headers, IteratorByteStream(content)  # type: ignore
+129. 
+130.     elif isinstance(content, AsyncIterable):
+131.         headers = {"Transfer-Encoding": "chunked"}
+132.         return headers, AsyncIteratorByteStream(content)
+133. 
+134.     raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+135. 
+136. 
+137. def encode_urlencoded_data(
+138.     data: RequestData,
+139. ) -> tuple[dict[str, str], ByteStream]:
+140.     plain_data = []
+141.     for key, value in data.items():
+142.         if isinstance(value, (list, tuple)):
+143.             plain_data.extend([(key, primitive_value_to_str(item)) for item in value])
+144.         else:
+145.             plain_data.append((key, primitive_value_to_str(value)))
+146.     body = urlencode(plain_data, doseq=True).encode("utf-8")
+147.     content_length = str(len(body))
+148.     content_type = "application/x-www-form-urlencoded"
+149.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+150.     return headers, ByteStream(body)
+151. 
+152. 
+153. def encode_multipart_data(
+154.     data: RequestData, files: RequestFiles, boundary: bytes | None
+155. ) -> tuple[dict[str, str], MultipartStream]:
+156.     multipart = MultipartStream(data=data, files=files, boundary=boundary)
+157.     headers = multipart.get_headers()
+158.     return headers, multipart
+159. 
+160. 
+161. def encode_text(text: str) -> tuple[dict[str, str], ByteStream]:
+162.     body = text.encode("utf-8")
+163.     content_length = str(len(body))
+164.     content_type = "text/plain; charset=utf-8"
+165.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+166.     return headers, ByteStream(body)
+167. 
+168. 
+169. def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
+170.     body = html.encode("utf-8")
+171.     content_length = str(len(body))
+172.     content_type = "text/html; charset=utf-8"
+173.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+174.     return headers, ByteStream(body)
+175. 
+176. 
+177. def encode_json(
+178.     json: Any,
+179.     json_serializer: Callable[..., str] | None = None,
+180. ) -> tuple[dict[str, str], ByteStream]:
+181.     if json_serializer is not None:
+182.         body = json_serializer(json).encode("utf-8")
+183.     else:
+184.         body = json_dumps(
+185.             json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+186.         ).encode("utf-8")
+187.     content_length = str(len(body))
+188.     content_type = "application/json; charset=utf-8"
+189.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+190.     return headers, ByteStream(body)
+191. 
+192. 
+193. def encode_request(
+194.     content: RequestContent | None = None,
+195.     data: RequestData | None = None,
+196.     files: RequestFiles | None = None,
+197.     json: Any | None = None,
+198.     boundary: bytes | None = None,
+199.     json_serializer: Callable[..., str] | None = None,
+200. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+201.     """
+202.     Handles encoding the given `content`, `data`, `files`, and `json`,
+203.     returning a two-tuple of (<headers>, <stream>).
+204.     """
+205.     if data is not None and not isinstance(data, Mapping):
+206.         # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+207.         # for raw request content, and `data=<form data>` for url encoded or
+208.         # multipart form content.
+209.         #
+210.         # However for compat with requests, we *do* still support
+211.         # `data=<bytes...>` usages. We deal with that case here, treating it
+212.         # as if `content=<...>` had been supplied instead.
+213.         message = "Use 'content=<...>' to upload raw bytes/text content."
+214.         warnings.warn(message, DeprecationWarning, stacklevel=2)
+215.         return encode_content(data)
+216. 
+217.     if content is not None:
+218.         return encode_content(content)
+219.     elif files:
+220.         return encode_multipart_data(data or {}, files, boundary)
+221.     elif data:
+222.         return encode_urlencoded_data(data)
+223.     elif json is not None:
+224.         return encode_json(json, json_serializer=json_serializer)
+225. 
+226.     return {}, ByteStream(b"")
+227. 
+228. 
+229. def encode_response(
+230.     content: ResponseContent | None = None,
+231.     text: str | None = None,
+232.     html: str | None = None,
+233.     json: Any | None = None,
+234. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+235.     """
+236.     Handles encoding the given `content`, returning a two-tuple of
+237.     (<headers>, <stream>).
+238.     """
+239.     if content is not None:
+240.         return encode_content(content)
+241.     elif text is not None:
+242.         return encode_text(text)
+243.     elif html is not None:
+244.         return encode_html(html)
+245.     elif json is not None:
+246.         return encode_json(json)
+247. 
+248.     return {}, ByteStream(b"")
+249.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+I found the issue. In `_content.py` line 188, the `encode_json` function sets `Content-Type: application/json; charset=utf-8`. Per RFC 8259, JSON is always UTF-8, so the charset parameter is unnecessary and breaks strict servers that expect exactly `application/json`.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx/_content.py
+
+```
+File /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo/httpx/_content.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests to validate:
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-ac356887 bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs" 2>&1 | tail -30
+
+<details>
+<summary>27 lines</summary>
+
+```
+config = <_pytest.config.Config object at 0x7f3cfec3f730>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <async_generator object ByteStream.__aiter__ at 0x7f3cfc35dc10>
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 8 passed in 1.39s ==========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+8 tests passed and 1 failed, but the failure is in `test_write_timeout[trio]` and is related to an async generator issue unrelated to my change. Let me check if this test was already failing before my fix:
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `bash`
+
+**Check if timeout test was pre-existing failure**
+
+$ docker exec bugbash-ac356887 bash -c "cd /repo && git stash && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -15 && git stash pop"
+
+```
+fatal: detected dubious ownership in repository at '/repo'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /repo
+<exited with exit code 128>
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Check if timeout test was pre-existing failure**
+
+$ docker exec bugbash-ac356887 bash -c "cd /repo && git config --global --add safe.directory /repo && git stash && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -15 && git stash pop"
+
+<details>
+<summary>24 lines</summary>
+
+```
+Saved working directory and index state WIP on main: de25dcd Buggy baseline (mutation applied)
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [32]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [32]
+
+
+============================== 1 passed in 0.23s ===============================
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   httpx/_content.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	final_prompt.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (abc920c08e9e01682d6feb963d8482e4d1835b73)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### 💬 Copilot
+
+The timeout test passes without my change. Let me look more carefully - the error is about `ByteStream.__aiter__`. Let me run the full test suite again to check if it's flaky:
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Rerun timeout test in isolation**
+
+$ docker exec bugbash-ac356887 bash -c "cd /repo && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -20"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [43]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [43]
+
+
+============================== 1 passed in 0.23s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+It passes in isolation. The issue is ordering-dependent (likely a trio async generator cleanup issue when run after other tests). Let me run all the tests together again:
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Rerun all tests together**
+
+$ docker exec bugbash-ac356887 bash -c "cd /repo && python3 -m pytest tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_ensure_ascii_false_with_french_characters tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -20"
+
+<details>
+<summary>18 lines</summary>
+
+```
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 9 items
+
+tests/models/test_requests.py::test_headers PASSED
+tests/models/test_requests.py::test_json_encoded_data PASSED
+tests/models/test_requests.py::test_request_picklable PASSED
+tests/models/test_responses.py::test_response_json PASSED
+tests/test_content.py::test_ensure_ascii_false_with_french_characters PASSED
+tests/test_content.py::test_json_content[asyncio] PASSED
+tests/test_content.py::test_json_content[trio] PASSED
+tests/test_content.py::test_separators_for_compact_json PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [53]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [53]
+
+
+============================== 9 passed in 0.28s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+All 9 tests pass. The previous failure was a flaky async generator cleanup issue. Let me show the final patch:
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-httpx-json_serializer_charset-api_contract-7bf18aa8_claude-opus-4.6_jxzc0xcv/repo && git diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/httpx/_content.py b/httpx/_content.py
+index ae408f3..690e6e0 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -185,7 +185,7 @@ def encode_json(
+             json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+         ).encode("utf-8")
+     content_length = str(len(body))
+-    content_type = "application/json; charset=utf-8"
++    content_type = "application/json"
+     headers = {"Content-Length": content_length, "Content-Type": content_type}
+     return headers, ByteStream(body)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### 💬 Copilot
+
+**Fix applied.** The issue was in `httpx/_content.py` where `encode_json()` set `Content-Type: application/json; charset=utf-8`. Per RFC 8259, JSON is always UTF-8 by definition, so the charset parameter is unnecessary and causes strict servers to reject requests expecting exactly `application/json`. Changed to `application/json`. All 9 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

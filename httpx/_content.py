@@ -185,7 +185,7 @@ def encode_json(
             json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
     content_length = str(len(body))
-    content_type = "application/json; charset=utf-8"
+    content_type = "application/json"
     headers = {"Content-Length": content_length, "Content-Type": content_type}
     return headers, ByteStream(body)
 
